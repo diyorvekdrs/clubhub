@@ -9,6 +9,7 @@ from werkzeug.datastructures import MultiDict
 
 from ..auth.decorators import role_required
 from ..db import query_one
+from ..extensions import talisman
 from ..events import service
 from ..events.forms import EventForm
 
@@ -16,6 +17,7 @@ bp = Blueprint("api", __name__, url_prefix="/api")
 
 
 @bp.get("/health")
+@talisman(force_https=False)  # Render's health checker calls over plain HTTP inside its network
 def health():
     """Liveness check used by Render and by you to confirm the deploy works."""
     try:

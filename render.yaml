@@ -14,6 +14,8 @@ services:
     envVars:
       - key: FLASK_CONFIG
         value: production
+      - key: PYTHON_VERSION
+        value: 3.13.4
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

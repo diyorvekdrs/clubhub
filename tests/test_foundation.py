@@ -176,3 +176,17 @@ def test_deleting_event_cascades_to_registrations():
     with transaction() as conn:
         conn.execute("DELETE FROM events WHERE id = %s", (eid,))
     assert query_one("SELECT count(*) AS n FROM registrations WHERE event_id = %s", (eid,))["n"] == 0
+
+
+def test_production_redirects_to_https_except_health(app, monkeypatch):
+    import config
+    from app import create_app
+    from app.db import init_pool
+    monkeypatch.setattr(config.ProductionConfig, "DATABASE_URL", app.config["DATABASE_URL"])
+    try:
+        c = create_app("production").test_client()
+        assert c.get("/").status_code == 302                      # plain HTTP -> HTTPS
+        assert c.get("/api/health").status_code == 200            # Render's health check over HTTP
+        assert c.get("/", headers={"X-Forwarded-Proto": "https"}).status_code == 200
+    finally:
+        init_pool(app)                                            # give later tests their pool back
