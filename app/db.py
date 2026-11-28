@@ -27,7 +27,9 @@ def init_pool(app):
         conninfo=url,
         min_size=app.config["DB_POOL_MIN"],
         max_size=app.config["DB_POOL_MAX"],
-        kwargs={"row_factory": dict_row},
+        # connect_timeout: fail fast instead of hanging if the DB is unreachable
+        kwargs={"row_factory": dict_row, "connect_timeout": 10},
+        timeout=10,  # max wait for a free connection before raising PoolTimeout
         # Check a connection is alive before handing it out. Free-tier
         # databases close idle connections, so this avoids stale ones.
         check=ConnectionPool.check_connection,

@@ -3,7 +3,7 @@
 Auth is the same session cookie as the pages. State-changing requests need
 the CSRF token in an X-CSRFToken header (static/js/app.js adds it).
 """
-from flask import Blueprint, abort, jsonify, request
+from flask import Blueprint, abort, current_app, jsonify, request
 from flask_login import current_user, login_required
 from werkzeug.datastructures import MultiDict
 
@@ -23,7 +23,8 @@ def health():
     try:
         row = query_one("SELECT 1 AS ok")
         db_ok = row["ok"] == 1
-    except Exception:
+    except Exception as e:
+        current_app.logger.warning("Health check: database unavailable: %s: %s", type(e).__name__, e)
         db_ok = False
     status = 200 if db_ok else 503
     return jsonify(status="ok" if db_ok else "degraded", database=db_ok), status
