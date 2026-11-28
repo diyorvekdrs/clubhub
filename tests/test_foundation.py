@@ -190,3 +190,26 @@ def test_production_redirects_to_https_except_health(app, monkeypatch):
         assert c.get("/", headers={"X-Forwarded-Proto": "https"}).status_code == 200
     finally:
         init_pool(app)                                            # give later tests their pool back
+
+
+def test_db_works_in_forked_worker(app):
+    """Gunicorn forks workers; a pool opened before the fork must not be reused."""
+    import os
+    import select
+    from app.db import get_pool, init_pool, query_one
+    init_pool(app)
+    get_pool()                                              # parent opens a pool, still connecting...
+    r, w = os.pipe()
+    child = os.fork()
+    if child == 0:                                          # in the forked worker
+        try:
+            os.write(w, b"ok" if query_one("SELECT 1 AS ok")["ok"] == 1 else b"bad")
+        finally:
+            os._exit(0)
+    os.close(w)
+    ready, _, _ = select.select([r], [], [], 15)
+    result = os.read(r, 10) if ready else b"timeout"
+    if result == b"timeout":
+        os.kill(child, 9)
+    os.waitpid(child, 0)
+    assert result == b"ok"
