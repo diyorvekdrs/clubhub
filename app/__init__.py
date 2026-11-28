@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 import click
 from flask import Flask
+from flask.logging import default_handler
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import CONFIGS
@@ -44,6 +45,11 @@ def create_app(config_name=None):
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     app.logger.setLevel(logging.INFO)
+    # Show connection-pool errors (e.g. why the DB is unreachable) in the same log as the app
+    pool_log = logging.getLogger("psycopg")
+    pool_log.setLevel(logging.INFO)
+    if default_handler not in pool_log.handlers:
+        pool_log.addHandler(default_handler)
 
     # Render terminates TLS at its proxy and forwards plain HTTP to Gunicorn,
     # adding X-Forwarded-For / X-Forwarded-Proto. ProxyFix trusts one proxy
