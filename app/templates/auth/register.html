@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_form.html" import field %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-sm-10 col-md-6 col-lg-5">
+    <h1 class="h3 mb-4">Create your account</h1>
+    <form method="post" novalidate class="needs-validation card card-body shadow-sm">
+      {{ form.hidden_tag() }}
+      {{ field(form.name, autocomplete="name", required=true, minlength=2, maxlength=100) }}
+      {{ field(form.email, autocomplete="email", required=true, maxlength=255) }}
+      {{ field(form.password, autocomplete="new-password", required=true, minlength=8, maxlength=128,
+               pattern="(?=.*\\d)(?=.*[A-Za-z]).{8,}",
+               title="At least 8 characters with a letter and a number") }}
+      <div class="form-text mb-3 mt-n2">At least 8 characters, with a letter and a number.</div>
+      {{ field(form.confirm, autocomplete="new-password", required=true, data_match="password") }}
+      <button class="btn btn-primary w-100" type="submit">Sign up</button>
+    </form>
+    <p class="mt-3 text-center">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

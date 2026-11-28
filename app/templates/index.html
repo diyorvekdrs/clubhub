@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Upcoming events{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Upcoming events</h1>
+    <p class="text-body-secondary mb-0">Talks, matches and workshops from student clubs.</p>
+  </div>
+</div>
+
+{% if events %}
+<div class="row g-4">
+  {% for e in events %}
+  {% set left = e.capacity - e.seats_taken %}
+  <div class="col-12 col-sm-6 col-lg-4">
+    <article class="card h-100 shadow-sm event-card">
+      {% if e.image_url %}
+        <img src="{{ e.image_url }}" class="card-img-top" alt="" loading="lazy">
+      {% else %}
+        <div class="card-img-top placeholder-img d-flex align-items-center justify-content-center">
+          <span>{{ e.category_name }}</span>
+        </div>
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between mb-2 small">
+          <span class="badge text-bg-light border">{{ e.category_name }}</span>
+          <span class="{{ 'text-danger fw-semibold' if left <= 3 else 'text-body-secondary' }}">
+            {% if left <= 0 %}Full{% else %}{{ left }} seat{{ 's' if left != 1 }} left{% endif %}
+          </span>
+        </div>
+        <h2 class="h5 card-title">{{ e.title }}</h2>
+        <p class="card-text small text-body-secondary mb-1">{{ e.club_name }}</p>
+        <p class="card-text small mb-0 mt-auto">
+          {{ e.starts_at.strftime('%a %d %b, %H:%M') }} · {{ e.venue_name or 'Online' }}
+        </p>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="text-body-secondary">No upcoming events yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{# Renders one WTForms field with Bootstrap styling and server-side error messages. #}
+{% macro field(f, type=None) %}
+  <div class="mb-3">
+    {% if f.type == 'BooleanField' %}
+      <div class="form-check">
+        {{ f(class="form-check-input") }}
+        {{ f.label(class="form-check-label") }}
+      </div>
+    {% else %}
+      {{ f.label(class="form-label") }}
+      {{ f(class="form-control" + (" is-invalid" if f.errors else ""), **kwargs) }}
+      {% for err in f.errors %}
+        <div class="invalid-feedback">{{ err }}</div>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endmacro %}

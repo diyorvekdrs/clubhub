@@ -1,0 +1,20 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+# The database lives on Neon (Render's free Postgres is deleted after 30 days),
+# so DATABASE_URL is pasted in by hand when Render asks for it.
+services:
+  - type: web
+    name: clubhub
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # One worker with threads: the in-memory rate limiter then sees every
+    # request, and 4 threads stay inside the 5-connection DB pool.
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_CONFIG
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false          # paste the Neon connection string (with ?sslmode=require)

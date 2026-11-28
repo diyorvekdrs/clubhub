@@ -1,0 +1,10 @@
+.event-card .card-img-top { height: 170px; object-fit: cover; }
+.placeholder-img {
+  height: 170px;
+  background: linear-gradient(135deg, #e9ecef, #dee2e6);
+  color: #6c757d;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.mt-n2 { margin-top: -.5rem; }
