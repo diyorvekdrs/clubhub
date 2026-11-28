@@ -192,6 +192,7 @@ def test_production_redirects_to_https_except_health(app, monkeypatch):
         init_pool(app)                                            # give later tests their pool back
 
 
+@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="fork() is Unix-only (Render runs Linux)")
 def test_db_works_in_forked_worker(app):
     """Gunicorn forks workers; a pool opened before the fork must not be reused."""
     import os

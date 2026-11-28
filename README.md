@@ -7,6 +7,8 @@ clubs and categories.
 
 UDE5007CM Web Development coursework · Python, Flask, Jinja2, PostgreSQL, Bootstrap.
 
+**Live:** https://clubhub-nqwr.onrender.com · health check: https://clubhub-nqwr.onrender.com/api/health
+
 ## Status
 
 | Part | State |
@@ -17,7 +19,7 @@ UDE5007CM Web Development coursework · Python, Flask, Jinja2, PostgreSQL, Boots
 | Home page with search and category filter | Done |
 | Event CRUD (pages + REST API), organiser ownership checks | Done |
 | Register / cancel with live seat counter (fetch), overbooking protection | Done |
-| Deployment to Render + Neon | Next (needs account sign-in) |
+| Deployment to Render (Frankfurt) + Neon Postgres 18 (Frankfurt) | Done |
 | Organiser dashboard with attendance chart, admin pages | Planned |
 | QR tickets and check-in | Stretch goal |
 
@@ -64,7 +66,9 @@ ownership checks), database constraints, and a concurrent last-seat race.
 Render's free PostgreSQL is deleted 30 days after creation, which is before
 the viva, so the database is hosted on Neon instead.
 
-1. **Neon**: create a project, copy the connection string (it ends in
+1. **Neon**: create a project in `aws-eu-central-1` (Frankfurt) with a
+   `clubhub` and a `clubhub_test` database (`neonctl projects create`,
+   `neonctl databases create`). Copy the connection string (it ends in
    `?sslmode=require`). Run the schema and seed against it once from your
    laptop:
    ```bash
@@ -72,8 +76,10 @@ the viva, so the database is hosted on Neon instead.
    flask --app wsgi init-db
    flask --app wsgi seed-db
    ```
-2. **Render**: New > Blueprint > select this repo. `render.yaml` sets the
-   build and start commands. Paste the Neon URL when asked for `DATABASE_URL`.
+2. **Render**: open `https://render.com/deploy?repo=<this repo's URL>`
+   (or New > Blueprint). `render.yaml` sets the region, build and start
+   commands, and generates `SECRET_KEY`. Paste the Neon URL when asked for
+   `DATABASE_URL`. Every push to `main` redeploys automatically.
 3. Open `https://<your-app>.onrender.com/api/health`. It should return
    `{"database": true, "status": "ok"}`.
 
