@@ -2,6 +2,7 @@
 import logging
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import click
 from flask import Flask
@@ -81,10 +82,18 @@ def create_app(config_name=None):
     from . import main
     from .api import bp as api_bp
     from .auth import bp as auth_bp
+    from .events import bp as events_bp
 
     app.register_blueprint(main.bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(events_bp)
     app.register_blueprint(api_bp)
+
+    tz = ZoneInfo(app.config["APP_TIMEZONE"])
+
+    @app.template_filter("local")
+    def local_time(dt, fmt="%a %d %b, %H:%M"):
+        return dt.astimezone(tz).strftime(fmt) if dt else ""
 
     register_cli(app)
     return app

@@ -39,6 +39,7 @@ def client(app):
 
 
 def login(client, email, password="Password123"):
+    client.post("/auth/logout")          # switch user cleanly within one test
     return client.post("/auth/login", data={"email": email, "password": password})
 
 

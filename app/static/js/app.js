@@ -24,6 +24,10 @@ window.api = async function (url, { method = "GET", body } = {}) {
 // The server validates again; this is only for usability.
 document.querySelectorAll("form.needs-validation").forEach((form) => {
   form.addEventListener("submit", (event) => {
+    form.querySelectorAll("[data-after]").forEach((input) => {
+      const start = form.querySelector(`[name="${input.dataset.after}"]`);
+      input.setCustomValidity(start && input.value && input.value <= start.value ? "Must be after the start time." : "");
+    });
     form.querySelectorAll("[data-match]").forEach((input) => {
       const other = form.querySelector(`[name="${input.dataset.match}"]`);
       input.setCustomValidity(other && input.value !== other.value ? "Passwords must match." : "");
@@ -33,5 +37,12 @@ document.querySelectorAll("form.needs-validation").forEach((form) => {
       event.stopPropagation();
     }
     form.classList.add("was-validated");
+  });
+});
+
+// Ask before destructive form submits (e.g. deleting an event)
+document.querySelectorAll("form[data-confirm]").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
   });
 });

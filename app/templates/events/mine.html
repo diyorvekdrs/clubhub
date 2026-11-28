@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My events{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My events</h1>
+{% if regs %}
+<div class="list-group">
+  {% for r in regs %}
+  <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center flex-wrap gap-2"
+     href="{{ url_for('events.detail', event_id=r.event_id) }}">
+    <span>
+      <span class="fw-semibold">{{ r.title }}</span><br>
+      <small class="text-body-secondary">{{ r.club_name }} · {{ r.starts_at|local }} · {{ r.venue_name or 'Online' }}</small>
+    </span>
+    {% if r.checked_in_at %}<span class="badge text-bg-success">Attended</span>
+    {% elif r.event_status == 'cancelled' %}<span class="badge text-bg-danger">Event cancelled</span>
+    {% elif r.upcoming %}<span class="badge text-bg-primary">Upcoming</span>
+    {% else %}<span class="badge text-bg-secondary">Missed</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="text-body-secondary">You haven't registered for anything yet. <a href="{{ url_for('main.index') }}">Browse events</a>.</p>
+{% endif %}
+{% endblock %}

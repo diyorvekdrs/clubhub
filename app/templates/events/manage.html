@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Manage events{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Your clubs' events</h1>
+  <a class="btn btn-primary" href="{{ url_for('events.create') }}">New event</a>
+</div>
+{% if events %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Event</th><th>Club</th><th>Starts</th><th>Status</th><th class="text-end">Registered</th><th></th></tr></thead>
+    <tbody>
+    {% for e in events %}
+      <tr>
+        <td><a href="{{ url_for('events.detail', event_id=e.id) }}">{{ e.title }}</a></td>
+        <td>{{ e.club_name }}</td>
+        <td class="text-nowrap">{{ e.starts_at|local }}</td>
+        <td><span class="badge text-bg-{{ {'published': 'success', 'draft': 'secondary', 'cancelled': 'danger'}[e.status] }}">{{ e.status }}</span></td>
+        <td class="text-end">{{ e.seats_taken }} / {{ e.capacity }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('events.edit', event_id=e.id) }}">Edit</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="text-body-secondary">No events yet.</p>
+{% endif %}
+{% endblock %}

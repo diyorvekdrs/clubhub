@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_form.html" import field %}
+{% block title %}{{ 'Edit event' if e else 'New event' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-4">{{ 'Edit “' ~ e.title ~ '”' if e else 'Create an event' }}</h1>
+    {% if not form.club_id.choices %}
+      <div class="alert alert-warning">You are not an organiser of any club yet. Ask an admin to add you.</div>
+    {% endif %}
+    <form method="post" novalidate class="needs-validation card card-body shadow-sm">
+      {{ form.hidden_tag() }}
+      {{ field(form.title, required=true, minlength=3, maxlength=150) }}
+      {{ field(form.description, rows=5, maxlength=5000) }}
+      <div class="row">
+        <div class="col-md-6">{{ field(form.club_id, required=true) }}</div>
+        <div class="col-md-6">{{ field(form.category_id, required=true) }}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">{{ field(form.starts_at, required=true) }}</div>
+        <div class="col-md-6">{{ field(form.ends_at, required=true, data_after="starts_at") }}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-8">{{ field(form.venue_id) }}</div>
+        <div class="col-md-4">{{ field(form.capacity, required=true, min=1, max=5000) }}</div>
+      </div>
+      {{ field(form.image_url, type="url", pattern="https://.+", maxlength=500, placeholder="https://...") }}
+      {{ field(form.status) }}
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if e else 'Create event' }}</button>
+        <a class="btn btn-link" href="{{ url_for('events.detail', event_id=e.id) if e else url_for('events.manage') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

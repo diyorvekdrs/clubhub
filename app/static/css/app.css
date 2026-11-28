@@ -8,3 +8,5 @@
   text-transform: uppercase;
 }
 .mt-n2 { margin-top: -.5rem; }
+.pre-line { white-space: pre-line; }
+.event-hero { width: 100%; max-height: 360px; object-fit: cover; }

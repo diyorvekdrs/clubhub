@@ -21,6 +21,12 @@
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Events</a></li>
+        {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('events.mine') }}">My events</a></li>
+          {% if current_user.role in ('organiser', 'admin') %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('events.manage') }}">Manage</a></li>
+          {% endif %}
+        {% endif %}
       </ul>
       <ul class="navbar-nav align-items-md-center">
         {% if current_user.is_authenticated %}

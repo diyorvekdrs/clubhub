@@ -1,12 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Upcoming events{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
   <div>
     <h1 class="h3 mb-1">Upcoming events</h1>
     <p class="text-body-secondary mb-0">Talks, matches and workshops from student clubs.</p>
   </div>
 </div>
+
+<form class="row g-2 mb-4" method="get" role="search">
+  <div class="col-12 col-md-6">
+    <label class="visually-hidden" for="q">Search</label>
+    <input class="form-control" id="q" name="q" value="{{ q }}" maxlength="100" placeholder="Search events">
+  </div>
+  <div class="col-8 col-md-4">
+    <label class="visually-hidden" for="category">Category</label>
+    <select class="form-select" id="category" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if c.id == category }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-4 col-md-2 d-grid">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+  </div>
+</form>
 
 {% if events %}
 <div class="row g-4">
@@ -28,17 +47,17 @@
             {% if left <= 0 %}Full{% else %}{{ left }} seat{{ 's' if left != 1 }} left{% endif %}
           </span>
         </div>
-        <h2 class="h5 card-title">{{ e.title }}</h2>
+        <h2 class="h5 card-title">
+          <a class="stretched-link text-decoration-none text-body" href="{{ url_for('events.detail', event_id=e.id) }}">{{ e.title }}</a>
+        </h2>
         <p class="card-text small text-body-secondary mb-1">{{ e.club_name }}</p>
-        <p class="card-text small mb-0 mt-auto">
-          {{ e.starts_at.strftime('%a %d %b, %H:%M') }} · {{ e.venue_name or 'Online' }}
-        </p>
+        <p class="card-text small mb-0 mt-auto">{{ e.starts_at|local }} · {{ e.venue_name or 'Online' }}</p>
       </div>
     </article>
   </div>
   {% endfor %}
 </div>
 {% else %}
-  <p class="text-body-secondary">No upcoming events yet.</p>
+  <p class="text-body-secondary">No events match.</p>
 {% endif %}
 {% endblock %}

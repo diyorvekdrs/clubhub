@@ -14,9 +14,10 @@ UDE5007CM Web Development coursework · Python, Flask, Jinja2, PostgreSQL, Boots
 | Project structure, config, security headers, rate limiting, error handling | Done |
 | Database schema (7 tables) and seed data | Done |
 | Registration, login, logout (hashed passwords, sessions, CSRF) | Done |
-| Home page listing upcoming events | Done |
-| Event CRUD (pages + REST API), registrations, organiser ownership checks | Next |
-| Event detail page with live seat counter (fetch) | Next |
+| Home page with search and category filter | Done |
+| Event CRUD (pages + REST API), organiser ownership checks | Done |
+| Register / cancel with live seat counter (fetch), overbooking protection | Done |
+| Deployment to Render + Neon | Next (needs account sign-in) |
 | Organiser dashboard with attendance chart, admin pages | Planned |
 | QR tickets and check-in | Stretch goal |
 
@@ -54,9 +55,9 @@ pytest -v
 ```
 
 Uses `TEST_DATABASE_URL` and rebuilds that database before every test.
-26 tests cover functional behaviour, input validation, security (generic login
-errors, SQL injection, CSRF, rate limiting, open redirects, headers) and
-database constraints.
+51 tests cover functional behaviour, input validation, security (generic login
+errors, SQL injection, CSRF, rate limiting, open redirects, headers, XSS,
+ownership checks), database constraints, and a concurrent last-seat race.
 
 ## Deploy (Render + Neon)
 
@@ -79,14 +80,35 @@ the viva, so the database is hosted on Neon instead.
 The free web service sleeps after 15 minutes without traffic and takes about
 a minute to wake. Open the site a few minutes before the demo.
 
-## API (so far)
+## API
 
-| Method | URI | Auth | Success | Errors |
+JSON in and out. Auth is the session cookie set by `/auth/login`.
+Requests that change data need the `X-CSRFToken` header (the value is in the
+page's `<meta name="csrf-token">`). Errors look like
+`{"error": {"status": 409, "message": "Sorry, this event is full."}}`;
+validation errors add `"fields": {"capacity": ["..."]}`.
+
+| Method | URI | Who | Success | Errors |
 |---|---|---|---|---|
-| GET | `/api/health` | none | 200 | 503 if the database is down |
+| GET | `/api/health` | anyone | 200 | 503 database down |
 | GET | `/api/me` | logged in | 200 | 401 |
+| GET | `/api/events?q=&category=&club=` | anyone | 200 (published, upcoming) | — |
+| GET | `/api/events/<id>` | anyone (drafts: club organisers) | 200 | 404 |
+| POST | `/api/events` | organiser of the club, admin | 201 + `Location` | 400, 401, 403 |
+| PUT | `/api/events/<id>` | organiser of the club, admin | 200 | 400, 401, 403, 404 |
+| DELETE | `/api/events/<id>` | organiser of the club, admin | 204 | 401, 403, 404 |
+| POST | `/api/events/<id>/registration` | logged in | 201 `{seats_left}` | 401, 404, 409 full / closed / already registered |
+| DELETE | `/api/events/<id>/registration` | logged in | 200 `{seats_left}` | 401, 404 |
+| GET | `/api/me/registrations` | logged in | 200 | 401 |
 
-Page routes: `GET /`, `GET|POST /auth/register`, `GET|POST /auth/login`, `POST /auth/logout`.
+Event body (POST/PUT): `title`, `description`, `club_id`, `category_id`,
+`venue_id` (or `null` for online), `starts_at` / `ends_at` as
+`YYYY-MM-DDTHH:MM` in Tashkent time, `capacity`, `image_url` (https, optional),
+`status` (`published` | `draft` | `cancelled`).
+
+Pages: `/`, `/events/<id>`, `/events/new`, `/events/<id>/edit`,
+`POST /events/<id>/delete`, `/events/manage`, `/events/mine`,
+`/auth/register`, `/auth/login`, `POST /auth/logout`.
 
 ## Project structure
 
@@ -100,6 +122,7 @@ app/
   extensions.py    LoginManager, CSRFProtect, Limiter, Talisman
   main.py          public pages
   auth/            register, login, logout, @role_required
+  events/          event pages, form validation, service.py (shared logic incl. booking)
   api/             JSON REST API
   templates/       Jinja2 templates (base.html is the shared layout)
   static/          CSS and JavaScript

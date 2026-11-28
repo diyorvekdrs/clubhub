@@ -32,6 +32,9 @@ class Config:
     # Talisman forces HTTPS and sets security headers in production
     FORCE_HTTPS = True
 
+    # Times are stored as timestamptz (UTC) and shown in this zone.
+    APP_TIMEZONE = os.environ.get("APP_TIMEZONE", "Asia/Tashkent")
+
     DB_POOL_MIN = int(os.environ.get("DB_POOL_MIN", 1))
     DB_POOL_MAX = int(os.environ.get("DB_POOL_MAX", 5))
 

@@ -1,5 +1,5 @@
 {# Renders one WTForms field with Bootstrap styling and server-side error messages. #}
-{% macro field(f, type=None) %}
+{% macro field(f) %}
   <div class="mb-3">
     {% if f.type == 'BooleanField' %}
       <div class="form-check">
