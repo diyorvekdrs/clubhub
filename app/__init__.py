@@ -5,8 +5,10 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import click
+import segno
 from flask import Flask
 from flask.logging import default_handler
+from markupsafe import Markup
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import CONFIGS
@@ -100,6 +102,12 @@ def create_app(config_name=None):
     @app.template_filter("local")
     def local_time(dt, fmt="%a %d %b, %H:%M"):
         return dt.astimezone(tz).strftime(fmt) if dt else ""
+
+    @app.template_filter("qr")
+    def qr_svg(code, title="QR ticket"):
+        # White background so it still scans when the page is in dark mode.
+        svg = segno.make(str(code), error="m").svg_inline(scale=5, dark="#000", light="#fff", title=title)
+        return Markup(svg)
 
     register_cli(app)
     return app

@@ -243,7 +243,10 @@ def test_my_registrations(as_attendee):
     titles = {r["title"] for r in regs}
     assert {"Hackathon 2026", "Welcome Week Meetup"} <= titles
     assert all(len(r["ticket_code"]) == 36 for r in regs)
-    assert as_attendee.get("/events/mine").status_code == 200
+    code = {r["title"]: r["ticket_code"] for r in regs}
+    html = as_attendee.get("/events/mine").get_data(as_text=True)
+    assert code["Hackathon 2026"] in html and "<svg" in html     # upcoming: QR ticket shown
+    assert code["Welcome Week Meetup"] not in html               # past: no ticket
 
 
 def test_manage_page_only_for_organisers(client):

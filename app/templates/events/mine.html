@@ -5,17 +5,28 @@
 {% if regs %}
 <div class="list-group">
   {% for r in regs %}
-  <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center flex-wrap gap-2"
-     href="{{ url_for('events.detail', event_id=r.event_id) }}">
-    <span>
-      <span class="fw-semibold">{{ r.title }}</span><br>
-      <small class="text-body-secondary">{{ r.club_name }} · {{ r.starts_at|local }} · {{ r.venue_name or 'Online' }}</small>
-    </span>
-    {% if r.checked_in_at %}<span class="badge text-bg-success">Attended</span>
-    {% elif r.event_status == 'cancelled' %}<span class="badge text-bg-danger">Event cancelled</span>
-    {% elif r.upcoming %}<span class="badge text-bg-primary">Upcoming</span>
-    {% else %}<span class="badge text-bg-secondary">Missed</span>{% endif %}
-  </a>
+  {% set show_ticket = r.upcoming and r.event_status != 'cancelled' and not r.checked_in_at %}
+  <div class="list-group-item">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span>
+        <a class="fw-semibold" href="{{ url_for('events.detail', event_id=r.event_id) }}">{{ r.title }}</a><br>
+        <small class="text-body-secondary">{{ r.club_name }} · {{ r.starts_at|local }} · {{ r.venue_name or 'Online' }}</small>
+      </span>
+      {% if r.checked_in_at %}<span class="badge text-bg-success">Attended</span>
+      {% elif r.event_status == 'cancelled' %}<span class="badge text-bg-danger">Event cancelled</span>
+      {% elif r.upcoming %}<span class="badge text-bg-primary">Upcoming</span>
+      {% else %}<span class="badge text-bg-secondary">Missed</span>{% endif %}
+    </div>
+    {% if show_ticket %}
+    <details class="mt-2">
+      <summary>Show ticket</summary>
+      <div class="mt-2 text-center">
+        {{ r.ticket_code|qr("QR ticket for " ~ r.title) }}
+        <p class="small text-body-secondary mb-0">Show this at the door. Code: <code>{{ r.ticket_code }}</code></p>
+      </div>
+    </details>
+    {% endif %}
+  </div>
   {% endfor %}
 </div>
 {% else %}
