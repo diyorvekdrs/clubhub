@@ -4,6 +4,7 @@ All secrets come from environment variables. Locally they are loaded from a
 .env file (never committed). On Render they are set in the dashboard.
 """
 import os
+from datetime import timedelta
 
 from dotenv import load_dotenv
 
@@ -20,6 +21,8 @@ class Config:
     SESSION_COOKIE_SECURE = True            # Cookie only sent over HTTPS
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SECURE = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_DURATION = timedelta(days=14)   # Flask-Login's default is a year
 
     # Reject request bodies larger than 1 MB (returns 413)
     MAX_CONTENT_LENGTH = 1 * 1024 * 1024

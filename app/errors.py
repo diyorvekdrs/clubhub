@@ -41,7 +41,8 @@ def register_error_handlers(app):
     @app.errorhandler(HTTPException)
     def handle_http(e):
         # e.description is set when a route calls abort(code, "custom message")
-        custom = e.description if e.description and e.description != type(e).description else None
+        # (Flask-Limiter's 429 description is just "5 per 1 minute", so it gets the friendly message.)
+        custom = e.description if e.code != 429 and e.description and e.description != type(e).description else None
         return error_response(e.code, custom)
 
     @app.errorhandler(Exception)

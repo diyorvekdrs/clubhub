@@ -3,12 +3,21 @@ from urllib.parse import urlsplit
 import psycopg
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..extensions import limiter
 from ..models import User
 from .forms import LoginForm, RegisterForm
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
+
+# Checked against when the email is unknown, so a wrong email takes as long as a
+# wrong password and response times don't reveal who has an account.
+DUMMY_HASH = generate_password_hash("not-a-real-password")
+
+
+def login_email():
+    return (request.form.get("email") or "").strip().lower()
 
 
 def safe_next_url(target):
@@ -49,7 +58,8 @@ def register():
 
 
 @bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("5 per minute", methods=["POST"])
+@limiter.limit("5 per minute", methods=["POST"])                         # per IP
+@limiter.limit("20 per hour", methods=["POST"], key_func=login_email)  # per account, stops guessing from many IPs
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("main.index"))
@@ -57,7 +67,8 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         user = User.get_by_email(form.email.data)
-        if user and user.check_password(form.password.data):
+        password_ok = user.check_password(form.password.data) if user else check_password_hash(DUMMY_HASH, form.password.data)
+        if user and password_ok:
             login_user(user, remember=form.remember.data)
             flash(f"Welcome back, {user.name}.", "success")
             return redirect(safe_next_url(request.args.get("next")) or url_for("main.index"))

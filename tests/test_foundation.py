@@ -119,7 +119,7 @@ def test_security_headers_present(client):
     res = client.get("/")
     assert "default-src 'self'" in res.headers["Content-Security-Policy"]
     assert res.headers["X-Content-Type-Options"] == "nosniff"
-    assert res.headers["X-Frame-Options"] == "SAMEORIGIN"
+    assert res.headers["X-Frame-Options"] == "DENY"
     assert res.headers["X-Request-ID"]
 
 
@@ -138,9 +138,20 @@ def test_csrf_blocks_forms_without_token(app, client):
 
 
 def test_login_rate_limited(client):
-    codes = [login(client, "aziz@example.com", "WrongPass1").status_code for _ in range(6)]
-    assert codes[:5] == [401] * 5
-    assert codes[5] == 429
+    responses = [login(client, "aziz@example.com", "WrongPass1") for _ in range(6)]
+    assert [r.status_code for r in responses] == [401] * 5 + [429]
+    assert "Too many requests" in responses[5].get_data(as_text=True)
+
+
+def test_login_rate_limited_per_account_across_ips(client):
+    """An attacker rotating IPs still gets only 20 guesses per account per hour."""
+    def guess(i, email="aziz@example.com"):
+        return client.post("/auth/login", data={"email": email, "password": "WrongPass1"},
+                           environ_base={"REMOTE_ADDR": f"10.0.0.{i}"}).status_code
+    assert [guess(i) for i in range(20)] == [401] * 20
+    assert guess(20) == 429
+    assert guess(21, "AZIZ@example.com ") == 429           # same account, different spelling
+    assert guess(22, "kamola@example.com") == 401          # other accounts unaffected
 
 
 # ---------- database constraints -------------------------------------------

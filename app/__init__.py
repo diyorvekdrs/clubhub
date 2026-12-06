@@ -70,6 +70,7 @@ def create_app(config_name=None):
         session_cookie_secure=app.config["SESSION_COOKIE_SECURE"],
         content_security_policy=CSP,
         referrer_policy="strict-origin-when-cross-origin",
+        frame_options="DENY",                # match the CSP's frame-ancestors 'none'
     )
 
     @login_manager.user_loader
