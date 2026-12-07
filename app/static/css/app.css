@@ -1,3 +1,33 @@
+/* Theme: indigo accent, Inter font, light navbar. Only overrides Bootstrap variables. */
+:root {
+  --bs-primary: #4f46e5;
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-link-color: #4f46e5;
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color-rgb: 55, 48, 163;
+  --bs-body-font-family: "Inter", system-ui, sans-serif;
+  --bs-body-bg: #f8f9fb;
+}
+h1, h2, h3, h4, h5, h6 { font-weight: 600; }
+
+/* Bootstrap buttons have their own colour variables */
+.btn-primary {
+  --bs-btn-bg: #4f46e5;
+  --bs-btn-border-color: #4f46e5;
+  --bs-btn-hover-bg: #4338ca;
+  --bs-btn-hover-border-color: #4338ca;
+  --bs-btn-active-bg: #3730a3;
+}
+.btn-outline-primary {
+  --bs-btn-color: #4f46e5;
+  --bs-btn-border-color: #4f46e5;
+  --bs-btn-hover-bg: #4f46e5;
+  --bs-btn-hover-border-color: #4f46e5;
+}
+
+.brand { color: #4f46e5; font-weight: 600; }
+.card { border-radius: .75rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+
 .event-card .card-img-top { height: 170px; object-fit: cover; }
 .placeholder-img {
   height: 170px;
