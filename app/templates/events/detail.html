@@ -1,31 +1,37 @@
 {% extends "base.html" %}
+{% import "_cover.html" as covers %}
 {% block title %}{{ e.title }}{% endblock %}
 {% block content %}
 {% set left = e.capacity - e.seats_taken %}
 <div class="row g-4">
   <div class="col-lg-8">
+    {# Organiser's photo if there is one, otherwise the same category cover as the cards #}
     {% if e.image_url %}
-      <img src="{{ e.image_url }}" class="img-fluid rounded mb-3 event-hero" alt="">
+      <img src="{{ e.image_url }}" class="rounded mb-4 event-hero" alt="">
+    {% else %}
+      {{ covers.cover(e.category_name, e.starts_at, 'rounded mb-4 event-banner') }}
     {% endif %}
     {% if e.status != 'published' %}
       <div class="alert alert-warning">This event is <strong>{{ e.status }}</strong>{{ ' and hidden from students' if e.status == 'draft' }}.</div>
     {% endif %}
-    <p class="mb-1"><span class="badge text-bg-light border">{{ e.category_name }}</span></p>
-    <h1 class="h2">{{ e.title }}</h1>
-    <p class="text-body-secondary">{{ e.club_name }}</p>
+    <span class="badge rounded-pill text-bg-light border mb-2">{{ e.category_name }}</span>
+    <h1 class="h2 mb-1">{{ e.title }}</h1>
+    <p class="text-body-secondary mb-3">{{ e.club_name }}</p>
+    <ul class="list-unstyled d-flex flex-wrap gap-3 border-top border-bottom py-3 mb-4">
+      <li><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ e.starts_at|local }} – {{ e.ends_at|local('%H:%M') }}</li>
+      <li><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ e.venue_name or 'Online / to be announced' }}</li>
+    </ul>
+    <h2 class="h5">About this event</h2>
     {# Jinja2 auto-escapes this text, so HTML typed by an organiser is shown, not run #}
     <p class="pre-line">{{ e.description }}</p>
   </div>
 
   <aside class="col-lg-4">
-    <div class="card shadow-sm">
+    <div class="sticky-lg-top register-card">
+    <div class="card">
       <div class="card-body">
-        <dl class="mb-3">
-          <dt>When</dt><dd>{{ e.starts_at|local }} – {{ e.ends_at|local('%H:%M') }}</dd>
-          <dt>Where</dt><dd>{{ e.venue_name or 'Online / to be announced' }}</dd>
-          <dt>Seats</dt>
-          <dd><span id="seats-left" aria-live="polite">{{ [left, 0]|max }}</span> of {{ e.capacity }} left</dd>
-        </dl>
+        <p class="mb-3"><span class="fs-4 fw-semibold" id="seats-left" aria-live="polite">{{ [left, 0]|max }}</span>
+          of {{ e.capacity }} seats left</p>
 
         <div id="reg-box" data-event-id="{{ e.id }}">
           {% if not current_user.is_authenticated %}
@@ -55,6 +61,7 @@
       </div>
     </div>
     {% endif %}
+    </div>
   </aside>
 </div>
 {% endblock %}
