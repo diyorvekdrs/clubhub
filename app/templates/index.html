@@ -1,11 +1,10 @@
 {% extends "base.html" %}
+{% import "_cover.html" as covers %}
 {% block title %}Upcoming events{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
-  <div>
-    <h1 class="h3 mb-1">Upcoming events</h1>
-    <p class="text-body-secondary mb-0">Talks, matches and workshops from student clubs.</p>
-  </div>
+<div class="mb-4">
+  <h1 class="h2 mb-1">Find and join club events on campus</h1>
+  <p class="text-body-secondary mb-0">Talks, matches and workshops from student clubs.</p>
 </div>
 
 <form class="row g-2 mb-4" method="get" role="search">
@@ -32,18 +31,12 @@
   {% for e in events %}
   {% set left = e.capacity - e.seats_taken %}
   <div class="col-12 col-sm-6 col-lg-4">
-    <article class="card h-100 shadow-sm event-card">
-      {% if e.image_url %}
-        <img src="{{ e.image_url }}" class="card-img-top" alt="" loading="lazy">
-      {% else %}
-        <div class="card-img-top placeholder-img d-flex align-items-center justify-content-center">
-          <span>{{ e.category_name }}</span>
-        </div>
-      {% endif %}
+    <article class="card h-100 event-card">
+      {{ covers.cover(e.category_name, e.starts_at, 'card-img-top') }}
       <div class="card-body d-flex flex-column">
-        <div class="d-flex justify-content-between mb-2 small">
-          <span class="badge text-bg-light border">{{ e.category_name }}</span>
-          <span class="{{ 'text-danger fw-semibold' if left <= 3 else 'text-body-secondary' }}">
+        <div class="d-flex justify-content-between align-items-center mb-2 small">
+          <span class="text-body-secondary">{{ e.category_name }}</span>
+          <span class="badge rounded-pill {{ 'text-bg-danger' if left <= 3 else 'text-bg-light border' }}">
             {% if left <= 0 %}Full{% else %}{{ left }} seat{{ 's' if left != 1 }} left{% endif %}
           </span>
         </div>

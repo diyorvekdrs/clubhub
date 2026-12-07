@@ -1,0 +1,21 @@
+{# Category cover: colour + icon + date stub. Used instead of photos on cards.
+   Decorative (aria-hidden): the date and category are also written out as text.
+   Colours live in app.css (.cover-tech etc.); any new category falls back to .cover-other. #}
+{% set CATEGORY_STYLE = {
+  'Tech': ('tech', 'bi-cpu'),
+  'Sport': ('sport', 'bi-trophy'),
+  'Arts': ('arts', 'bi-palette'),
+  'Academic': ('academic', 'bi-mortarboard'),
+  'Social': ('social', 'bi-people'),
+} %}
+
+{% macro cover(category, starts_at, extra_class='') %}
+  {% set style = CATEGORY_STYLE.get(category, ('other', 'bi-calendar-event')) %}
+  <div class="cover cover-{{ style[0] }} {{ extra_class }}" aria-hidden="true">
+    <div class="date-stub">
+      <span class="day">{{ starts_at|local('%d') }}</span>
+      <span class="month">{{ starts_at|local('%b') }}</span>
+    </div>
+    <i class="bi {{ style[1] }} cover-icon" aria-hidden="true"></i>
+  </div>
+{% endmacro %}

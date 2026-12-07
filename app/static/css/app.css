@@ -28,15 +28,39 @@ h1, h2, h3, h4, h5, h6 { font-weight: 600; }
 .brand { color: #4f46e5; font-weight: 600; }
 .card { border-radius: .75rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
 
-.event-card .card-img-top { height: 170px; object-fit: cover; }
-.placeholder-img {
-  height: 170px;
-  background: linear-gradient(135deg, #e9ecef, #dee2e6);
-  color: #6c757d;
-  font-weight: 600;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+/* Category covers (white text passes WCAG AA 4.5:1 on every colour) */
+.cover {
+  position: relative;
+  height: 120px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
 }
+.cover-tech { background: #4f46e5; }
+.cover-sport { background: #15803d; }
+.cover-arts { background: #db2777; }
+.cover-academic { background: #b45309; }
+.cover-social { background: #0369a1; }
+.cover-other { background: #475569; }
+.cover-icon {
+  position: absolute;
+  right: 1rem;
+  font-size: 3rem;
+  opacity: .5;
+}
+.date-stub {
+  background: #fff;
+  color: #212529;
+  border-radius: .5rem;
+  width: 4rem;
+  padding: .4rem 0;
+  text-align: center;
+  line-height: 1.1;
+}
+.date-stub .day { display: block; font-size: 1.6rem; font-weight: 600; }
+.date-stub .month { display: block; font-size: .8rem; text-transform: uppercase; }
+
 .mt-n2 { margin-top: -.5rem; }
 .pre-line { white-space: pre-line; }
 .event-hero { width: 100%; max-height: 360px; object-fit: cover; }
