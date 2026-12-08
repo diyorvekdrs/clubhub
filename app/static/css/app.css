@@ -67,7 +67,6 @@ h1, h2, h3, h4, h5, h6 { font-weight: 600; }
 
 .error-icon { font-size: 4rem; }
 
-.mt-n2 { margin-top: -.5rem; }
 .pre-line { white-space: pre-line; }
 /* Detail page */
 .event-hero { width: 100%; height: 280px; object-fit: cover; }

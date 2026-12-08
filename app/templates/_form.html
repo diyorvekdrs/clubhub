@@ -1,5 +1,6 @@
-{# Renders one WTForms field with Bootstrap styling and server-side error messages. #}
-{% macro field(f) %}
+{# Renders one WTForms field with Bootstrap styling and server-side error messages.
+   hint: shown under the field when the browser's own check fails (before sending). #}
+{% macro field(f, hint=None) %}
   <div class="mb-3">
     {% if f.type == 'BooleanField' %}
       <div class="form-check">
@@ -11,6 +12,8 @@
       {{ f(class="form-control" + (" is-invalid" if f.errors else ""), **kwargs) }}
       {% for err in f.errors %}
         <div class="invalid-feedback">{{ err }}</div>
+      {% else %}
+        {% if hint %}<div class="invalid-feedback">{{ hint }}</div>{% endif %}
       {% endfor %}
     {% endif %}
   </div>

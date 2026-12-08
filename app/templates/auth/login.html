@@ -7,8 +7,10 @@
     <h1 class="h3 mb-4 text-center">Log in</h1>
     <form method="post" novalidate class="needs-validation card card-body p-4">
       {{ form.hidden_tag() }}
-      {{ field(form.email, autocomplete="email", required=true) }}
-      {{ field(form.password, autocomplete="current-password", required=true) }}
+      {{ field(form.email, autocomplete="email", required=true, placeholder="example@mail.com",
+               hint="Enter a valid email address, like example@mail.com.") }}
+      {{ field(form.password, autocomplete="current-password", required=true, placeholder="Your password",
+               hint="Enter your password.") }}
       {{ field(form.remember) }}
       <button class="btn btn-primary w-100" type="submit">Log in</button>
     </form>

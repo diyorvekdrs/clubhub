@@ -22,16 +22,24 @@ window.api = async function (url, { method = "GET", body } = {}) {
 
 // Client-side validation: quick feedback before the form is sent.
 // The server validates again; this is only for usability.
+function checkCustomRules(form) {
+  form.querySelectorAll("[data-after]").forEach((input) => {
+    const start = form.querySelector(`[name="${input.dataset.after}"]`);
+    input.setCustomValidity(start && input.value && input.value <= start.value ? "Must be after the start time." : "");
+  });
+  form.querySelectorAll("[data-match]").forEach((input) => {
+    const other = form.querySelector(`[name="${input.dataset.match}"]`);
+    input.setCustomValidity(other && input.value !== other.value ? "Passwords must match." : "");
+  });
+}
+
 document.querySelectorAll("form.needs-validation").forEach((form) => {
+  // After the first try, re-check while the user types so the red/green state updates straight away
+  form.addEventListener("input", () => {
+    if (form.classList.contains("was-validated")) checkCustomRules(form);
+  });
   form.addEventListener("submit", (event) => {
-    form.querySelectorAll("[data-after]").forEach((input) => {
-      const start = form.querySelector(`[name="${input.dataset.after}"]`);
-      input.setCustomValidity(start && input.value && input.value <= start.value ? "Must be after the start time." : "");
-    });
-    form.querySelectorAll("[data-match]").forEach((input) => {
-      const other = form.querySelector(`[name="${input.dataset.match}"]`);
-      input.setCustomValidity(other && input.value !== other.value ? "Passwords must match." : "");
-    });
+    checkCustomRules(form);
     if (!form.checkValidity()) {
       event.preventDefault();
       event.stopPropagation();
