@@ -60,6 +60,12 @@ h1, h2, h3, h4, h5, h6 { font-weight: 600; }
 }
 .date-stub .day { display: block; font-size: 1.6rem; font-weight: 600; }
 .date-stub .month { display: block; font-size: .8rem; text-transform: uppercase; }
+.date-stub-light { background: #eef2ff; color: #3730a3; }
+
+/* My events: QR ticket keeps a white background so it scans in dark mode */
+.qr-ticket { display: inline-block; background: #fff; padding: .75rem; border-radius: .5rem; }
+
+.error-icon { font-size: 4rem; }
 
 .mt-n2 { margin-top: -.5rem; }
 .pre-line { white-space: pre-line; }

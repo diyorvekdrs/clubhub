@@ -6,9 +6,9 @@
   <a class="btn btn-primary" href="{{ url_for('events.create') }}">New event</a>
 </div>
 {% if events %}
-<div class="table-responsive">
-  <table class="table align-middle">
-    <thead><tr><th>Event</th><th>Club</th><th>Starts</th><th>Status</th><th class="text-end">Registered</th><th></th></tr></thead>
+<div class="card table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th>Event</th><th>Club</th><th>Starts</th><th>Status</th><th class="text-end">Registered</th><th></th></tr></thead>
     <tbody>
     {% for e in events %}
       <tr>

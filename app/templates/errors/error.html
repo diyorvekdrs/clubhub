@@ -2,8 +2,10 @@
 {% block title %}Error {{ status }}{% endblock %}
 {% block content %}
 <div class="text-center py-5">
-  <p class="display-4 fw-bold text-body-secondary">{{ status }}</p>
+  <i class="bi bi-emoji-frown error-icon text-body-secondary" aria-hidden="true"></i>
+  <h1 class="display-5 mt-2">{{ status }}</h1>
   <p class="lead">{{ message }}</p>
+  <p class="text-body-secondary">Sorry about that. Try going back to the event list.</p>
   <a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to events</a>
 </div>
 {% endblock %}
