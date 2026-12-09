@@ -8,7 +8,8 @@
     {% if not form.club_id.choices %}
       <div class="alert alert-warning">You are not an organiser of any club yet. Ask an admin to add you.</div>
     {% endif %}
-    <form method="post" novalidate class="needs-validation card card-body shadow-sm">
+    {# data-suggest-category: only on new events, so editing never changes a saved category #}
+    <form method="post" novalidate class="needs-validation card card-body shadow-sm"{{ ' data-suggest-category' if not e }}>
       {{ form.hidden_tag() }}
       {{ field(form.title, required=true, minlength=3, maxlength=150) }}
       {{ field(form.description, rows=5, maxlength=5000) }}
@@ -33,4 +34,7 @@
     </form>
   </div>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/category-guess.js') }}"></script>
 {% endblock %}
