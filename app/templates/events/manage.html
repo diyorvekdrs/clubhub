@@ -8,13 +8,17 @@
 {% if events %}
 <div class="card table-responsive">
   <table class="table table-hover align-middle mb-0">
-    <thead class="table-light"><tr><th>Event</th><th>Club</th><th>Starts</th><th>Status</th><th class="text-end">Registered</th><th></th></tr></thead>
+    <thead class="table-light"><tr><th>Event</th><th class="d-none d-md-table-cell">Club</th><th class="d-none d-md-table-cell">Starts</th><th>Status</th><th class="text-end">Registered</th><th></th></tr></thead>
     <tbody>
     {% for e in events %}
       <tr>
-        <td><a href="{{ url_for('events.detail', event_id=e.id) }}">{{ e.title }}</a></td>
-        <td>{{ e.club_name }}</td>
-        <td class="text-nowrap">{{ e.starts_at|local }}</td>
+        <td>
+          <a href="{{ url_for('events.detail', event_id=e.id) }}">{{ e.title }}</a>
+          {# On phones the Club/Starts columns are hidden, so show the time here #}
+          <div class="small text-body-secondary d-md-none">{{ e.starts_at|local }}</div>
+        </td>
+        <td class="d-none d-md-table-cell">{{ e.club_name }}</td>
+        <td class="d-none d-md-table-cell text-nowrap">{{ e.starts_at|local }}</td>
         <td><span class="badge text-bg-{{ {'published': 'success', 'draft': 'secondary', 'cancelled': 'danger'}[e.status] }}">{{ e.status }}</span></td>
         <td class="text-end">{{ e.seats_taken }} / {{ e.capacity }}</td>
         <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('events.edit', event_id=e.id) }}">Edit</a></td>
