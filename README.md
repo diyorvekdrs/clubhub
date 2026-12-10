@@ -1,13 +1,13 @@
 # ClubHub
 
 Event registration and check-in platform for university student clubs.
-Students browse and register for club events; organisers manage their own
-club's events and check attendees in with a QR ticket; admins manage users,
-clubs and categories.
+Students browse and register for club events and get a QR ticket; organisers
+manage their own club's events and check attendees in at the door by scanning
+the ticket; admins can manage the events of every club.
 
-UDE5007CM Web Development coursework · Python, Flask, Jinja2, PostgreSQL, Bootstrap.
+UDE5007CM Web Development coursework | Python, Flask, Jinja2, PostgreSQL, Bootstrap.
 
-**Live:** https://clubhub-nqwr.onrender.com · health check: https://clubhub-nqwr.onrender.com/api/health
+**Live:** https://clubhub-nqwr.onrender.com | health check: https://clubhub-nqwr.onrender.com/api/health
 
 ## Status
 
@@ -20,8 +20,11 @@ UDE5007CM Web Development coursework · Python, Flask, Jinja2, PostgreSQL, Boots
 | Event CRUD (pages + REST API), organiser ownership checks | Done |
 | Register / cancel with live seat counter (fetch), overbooking protection | Done |
 | Deployment to Render (Frankfurt) + Neon Postgres 18 (Frankfurt) | Done |
-| Organiser dashboard with attendance chart, admin pages | Planned |
-| QR tickets and check-in | Stretch goal |
+| QR tickets on My events | Done |
+| Door check-in for organisers (camera scan or typed code) | Done |
+| Redesign: category covers, new layout, mobile check at 375px | Done |
+| Form hints on login and sign-up, category suggestion on the event form | Done |
+| Organiser dashboard with attendance chart, admin pages for users, clubs and categories | Planned |
 
 ## Run it locally
 
@@ -57,9 +60,11 @@ pytest -v
 ```
 
 Uses `TEST_DATABASE_URL` and rebuilds that database before every test.
-51 tests cover functional behaviour, input validation, security (generic login
+56 tests cover functional behaviour, input validation, security (generic login
 errors, SQL injection, CSRF, rate limiting, open redirects, headers, XSS,
-ownership checks), database constraints, and a concurrent last-seat race.
+ownership checks), database constraints, a concurrent last-seat race, the QR
+ticket and door check-in. One test (Gunicorn worker fork) only runs on Linux,
+so Windows shows 55 passed and 1 skipped.
 
 ## Deploy (Render + Neon)
 
@@ -85,6 +90,29 @@ the viva, so the database is hosted on Neon instead.
 
 The free web service sleeps after 15 minutes without traffic and takes about
 a minute to wake. Open the site a few minutes before the demo.
+
+## Adding clubs and categories
+
+There is no admin page for this yet. Add rows with SQL (for example in the
+Neon SQL editor):
+
+```sql
+INSERT INTO categories (name) VALUES ('Music');
+INSERT INTO clubs (name, description) VALUES ('Chess Club', 'Weekly games.');
+INSERT INTO club_organisers (club_id, user_id)
+SELECT c.id, u.id FROM clubs c, users u
+WHERE c.name = 'Chess Club' AND u.email = 'dilnoza@example.com';
+```
+
+A new category gets a grey cover until it has a colour in
+`app/templates/_cover.html` and `app/static/css/app.css`.
+
+## Door check-in
+
+Organisers open **Check-in** on their event page. They either press
+**Scan with camera** and point the phone at the student's QR ticket, or type
+the code printed under it. A ticket can be used only once. The camera needs
+HTTPS (the live site) or `localhost`.
 
 ## API
 
@@ -113,7 +141,7 @@ Event body (POST/PUT): `title`, `description`, `club_id`, `category_id`,
 `status` (`published` | `draft` | `cancelled`).
 
 Pages: `/`, `/events/<id>`, `/events/new`, `/events/<id>/edit`,
-`POST /events/<id>/delete`, `/events/manage`, `/events/mine`,
+`POST /events/<id>/delete`, `/events/<id>/checkin`, `/events/manage`, `/events/mine`,
 `/auth/register`, `/auth/login`, `POST /auth/logout`.
 
 ## Project structure
@@ -136,7 +164,7 @@ db/
   schema.sql       tables, keys, constraints, indexes, trigger
   seed.py          sample data
 tests/             pytest suite
-docs/              design notes and development log
+docs/              project overview, design notes and development log
 config.py          settings per environment, read from environment variables
 wsgi.py            entry point for Gunicorn
 render.yaml        Render deployment settings
