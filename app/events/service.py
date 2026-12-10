@@ -3,6 +3,7 @@
 Errors are raised with abort(status, message); the error handlers turn them
 into JSON for /api/* and an HTML page everywhere else.
 """
+import uuid
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -236,3 +237,51 @@ def cancel(user, event_id):
             (event_id,),
         ).fetchone()["left"]
         return left
+
+
+# ---------- check-in at the door ---------------------------------------------
+
+def check_in(event_id, code):
+    """Mark a ticket as used. Returns (ok, message) for the organiser to see.
+
+    One UPDATE with "checked_in_at IS NULL" in the WHERE, so the same ticket
+    cannot be checked in twice even if two people scan it at the same moment.
+    """
+    try:
+        code = str(uuid.UUID(code.strip()))
+    except ValueError:
+        return False, "That is not a valid ticket code."
+
+    row = execute(
+        """UPDATE registrations r SET checked_in_at = now()
+           FROM users u
+           WHERE u.id = r.user_id AND r.event_id = %s AND r.ticket_code = %s
+             AND r.status = 'registered' AND r.checked_in_at IS NULL
+           RETURNING u.name""",
+        (event_id, code),
+    )
+    if row:
+        return True, f"Checked in: {row['name']}."
+
+    # Nothing updated: find out why, to give a useful message
+    t = query_one(
+        """SELECT r.event_id, r.status, r.checked_in_at, u.name
+           FROM registrations r JOIN users u ON u.id = r.user_id WHERE r.ticket_code = %s""",
+        (code,),
+    )
+    if not t:
+        return False, "Ticket not found."
+    if t["event_id"] != event_id:
+        return False, "This ticket is for a different event."
+    if t["status"] != "registered":
+        return False, f"{t['name']} cancelled their place."
+    return False, f"Already checked in: {t['name']}."
+
+
+def check_in_counts(event_id):
+    return query_one(
+        """SELECT count(*) FILTER (WHERE status = 'registered') AS registered,
+                  count(checked_in_at) FILTER (WHERE status = 'registered') AS checked_in
+           FROM registrations WHERE event_id = %s""",
+        (event_id,),
+    )

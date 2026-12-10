@@ -52,6 +52,7 @@
     {% if can_manage %}
     <div class="card mt-3">
       <div class="card-body d-flex gap-2">
+        <a class="btn btn-outline-primary flex-fill" href="{{ url_for('events.checkin', event_id=e.id) }}">Check-in</a>
         <a class="btn btn-outline-primary flex-fill" href="{{ url_for('events.edit', event_id=e.id) }}">Edit</a>
         <form method="post" action="{{ url_for('events.delete', event_id=e.id) }}" class="flex-fill"
               data-confirm="Delete this event and all its registrations?">

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Check-in · {{ e.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <a href="{{ url_for('events.detail', event_id=e.id) }}">&larr; Back to event</a>
+    <h1 class="h3 mt-2 mb-1">Check-in</h1>
+    <p class="text-body-secondary">{{ e.title }} · {{ e.starts_at|local }}</p>
+
+    <p><span class="fs-4 fw-semibold">{{ counts.checked_in }}</span> of {{ counts.registered }} checked in</p>
+
+    {% if result %}
+      <div class="alert alert-{{ 'success' if result[0] else 'danger' }} checkin-result" role="status">
+        <i class="bi {{ 'bi-check-circle-fill' if result[0] else 'bi-x-circle-fill' }} me-2" aria-hidden="true"></i>{{ result[1] }}
+      </div>
+    {% endif %}
+
+    <div class="mb-3">
+      <button class="btn btn-outline-primary" type="button" id="scan-btn">
+        <i class="bi bi-camera me-1" aria-hidden="true"></i>Scan with camera</button>
+      <p class="small text-body-secondary mt-2 mb-2" id="scan-msg" role="status"></p>
+      <video class="scan-video rounded" id="scan-video" hidden playsinline muted></video>
+    </div>
+
+    <form method="post" class="card card-body" id="checkin-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label" for="code">Ticket code</label>
+      <input class="form-control mb-3" id="code" name="code" required autofocus autocomplete="off"
+             placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+      <button class="btn btn-primary" type="submit">Check in</button>
+    </form>
+    <p class="small text-body-secondary mt-2">The code is printed under the student's QR ticket on their My events page.</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"
+        integrity="sha384-hStSInNIZ8ljtOVrmrgf7zdHMapaLBWoSnPTtF0nzsybp4+LuhDz6sHuEVpWIX8o"
+        crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/checkin.js') }}"></script>
+{% endblock %}

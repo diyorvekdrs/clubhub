@@ -78,3 +78,16 @@ def manage():
 @login_required
 def mine():
     return render_template("events/mine.html", regs=service.my_registrations(current_user))
+
+
+@bp.route("/<int:event_id>/checkin", methods=["GET", "POST"])
+@login_required
+def checkin(event_id):
+    """Door check-in: the organiser types (or pastes) the code from a student's QR ticket."""
+    e = service.get_event(event_id, current_user)
+    service.require_manage(current_user, e)
+    result = None
+    if request.method == "POST":
+        result = service.check_in(event_id, request.form.get("code", ""))
+    return render_template("events/checkin.html", e=e, result=result,
+                           counts=service.check_in_counts(event_id))

@@ -72,3 +72,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: 600; }
 .event-hero { width: 100%; height: 280px; object-fit: cover; }
 .event-banner { height: 200px; overflow: hidden; }
 .register-card { top: 1rem; }
+
+/* Check-in camera preview */
+.scan-video { width: 100%; max-width: 360px; background: #000; }
+.checkin-result { font-size: 1.4rem; font-weight: 600; padding: 1.25rem; }

@@ -1,6 +1,6 @@
 """Event CRUD, ownership (authorisation) and registration tests."""
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from werkzeug.exceptions import HTTPException
 
@@ -179,7 +179,10 @@ def test_delete_event(client):
 def test_edit_form_prefills_local_time(client):
     login(client, "dilnoza@example.com")
     html = client.get(f"/events/{eid('Git for Beginners')}/edit").get_data(as_text=True)
-    assert 'value="' + ts(3, 14)[:10] in html            # date shown in the app's timezone
+    # Seed dates count days from UTC "now" (14:00 UTC = 19:00 Tashkent, same day), so do the same
+    # here; local time would be a day ahead between 00:00 and 05:00 Tashkent time.
+    day = (datetime.now(timezone.utc) + timedelta(days=3)).strftime("%Y-%m-%d")
+    assert 'value="' + day in html                        # date shown in the app's timezone
 
 
 # ---------- registrations ----------------------------------------------------
@@ -255,3 +258,32 @@ def test_manage_page_only_for_organisers(client):
     login(client, "madina@example.com")
     html = client.get("/events/manage").get_data(as_text=True)
     assert "Weekly Debate Night" in html and "Hackathon 2026" not in html
+
+
+def ticket(email, title):
+    return str(query_one(
+        """SELECT r.ticket_code FROM registrations r JOIN users u ON u.id = r.user_id
+           JOIN events e ON e.id = r.event_id WHERE u.email = %s AND e.title = %s""",
+        (email, title),
+    )["ticket_code"])
+
+
+def test_check_in_ticket_once(client):
+    login(client, "dilnoza@example.com")                      # organiser of Coding Club
+    url = f"/events/{eid('Hackathon 2026')}/checkin"
+    code = ticket("aziz@example.com", "Hackathon 2026")
+
+    first = client.post(url, data={"code": code}).get_data(as_text=True)
+    assert "Checked in: Aziz" in first
+    again = client.post(url, data={"code": code}).get_data(as_text=True)
+    assert "Already checked in" in again                       # a ticket works only once
+
+    other = ticket("aziz@example.com", "Welcome Week Meetup")
+    assert "different event" in client.post(url, data={"code": other}).get_data(as_text=True)
+    assert "not a valid ticket code" in client.post(url, data={"code": "abc"}).get_data(as_text=True)
+
+
+def test_check_in_only_for_club_organisers(as_attendee):
+    url = f"/events/{eid('Hackathon 2026')}/checkin"
+    assert as_attendee.get(url).status_code == 403
+    assert as_attendee.post(url, data={"code": ticket("aziz@example.com", "Hackathon 2026")}).status_code == 403
